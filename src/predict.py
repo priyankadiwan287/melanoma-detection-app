@@ -4,7 +4,7 @@ from torchvision import transforms
 from torchvision.models import resnet18
 from PIL import Image
 
-from app.model import CustomCNN
+from model import CustomCNN
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 

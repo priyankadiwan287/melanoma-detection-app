@@ -5,26 +5,47 @@ class CustomCNN(nn.Module):
     def __init__(self):
         super(CustomCNN, self).__init__()
 
+        # =========================
+        # 🔍 FEATURE EXTRACTION
+        # =========================
         self.features = nn.Sequential(
-            nn.Conv2d(3, 32, 3, padding=1),
+            # Block 1
+            nn.Conv2d(3, 32, kernel_size=3, padding=1),
+            nn.BatchNorm2d(32),          # ✅ stabilizes learning
             nn.ReLU(),
             nn.MaxPool2d(2),
 
-            nn.Conv2d(32, 64, 3, padding=1),
+            # Block 2
+            nn.Conv2d(32, 64, kernel_size=3, padding=1),
+            nn.BatchNorm2d(64),
             nn.ReLU(),
             nn.MaxPool2d(2),
 
-            nn.Conv2d(64, 128, 3, padding=1),
+            # Block 3
+            nn.Conv2d(64, 128, kernel_size=3, padding=1),
+            nn.BatchNorm2d(128),
             nn.ReLU(),
             nn.MaxPool2d(2),
+
+            # Block 4 (NEW - improves performance)
+            nn.Conv2d(128, 256, kernel_size=3, padding=1),
+            nn.BatchNorm2d(256),
+            nn.ReLU(),
+            nn.MaxPool2d(2)
         )
 
+        # =========================
+        # 🔽 ADAPTIVE POOLING
+        # =========================
         self.pool = nn.AdaptiveAvgPool2d((1, 1))
 
+        # =========================
+        # 🎯 CLASSIFIER
+        # =========================
         self.classifier = nn.Sequential(
-            nn.Linear(128, 256),
+            nn.Linear(256, 256),
             nn.ReLU(),
-            nn.Dropout(0.5),
+            nn.Dropout(0.6),     # ✅ stronger regularization
             nn.Linear(256, 2)
         )
 

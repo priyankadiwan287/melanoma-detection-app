@@ -8,7 +8,7 @@ import torch.nn.functional as F
 import numpy as np
 import cv2
 
-from app.model import CustomCNN
+from model import CustomCNN
 from util import generate_gradcam
 
 

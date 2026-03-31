@@ -8,7 +8,7 @@ import seaborn as sns
 import matplotlib.pyplot as plt
 import os
 
-from app.model import CustomCNN
+from model import CustomCNN
 
 os.makedirs("outputs", exist_ok=True)
 
