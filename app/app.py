@@ -6,7 +6,7 @@ from torchvision.models import resnet18
 import torch.nn as nn
 import torch.nn.functional as F
 import numpy as np
-import cv2
+import matplotlib.cm as cm
 
 from model import CustomCNN
 from util import generate_gradcam
@@ -56,7 +56,7 @@ classes = ['Benign', 'Malignant']
 
 
 # =========================
-# 🖼️ TRANSFORM (MATCH TRAIN)
+# 🖼️ TRANSFORM
 # =========================
 transform = transforms.Compose([
     transforms.Resize((96, 96)),
@@ -202,22 +202,30 @@ if "image" in st.session_state:
     st.markdown(generate_ai_report(label, confidence, probs, model_choice))
 
     # =========================
-    # 🔥 GRAD-CAM
+    # 🔥 GRAD-CAM (RESEARCH STYLE)
     # =========================
     st.subheader("🔥 Model Attention (Grad-CAM)")
 
     cam = generate_gradcam(model, img_tensor, target_layer)
 
-    heatmap = np.uint8(255 * cam)
-    heatmap = cv2.applyColorMap(heatmap, cv2.COLORMAP_JET)
-    heatmap = cv2.resize(heatmap, (96, 96))
+    # Normalize CAM
+    cam = (cam - cam.min()) / (cam.max() - cam.min() + 1e-8)
 
+    # Apply JET colormap
+    colormap = cm.get_cmap('jet')
+    heatmap = colormap(cam)[:, :, :3]
+    heatmap = (heatmap * 255).astype(np.uint8)
+
+    # Resize heatmap
+    heatmap_img = Image.fromarray(heatmap).resize((96, 96))
+
+    # Original image
     original = np.array(image.resize((96, 96)))
 
-    overlay = cv2.addWeighted(original, 0.6, heatmap, 0.4, 0)
-    overlay = cv2.cvtColor(overlay, cv2.COLOR_BGR2RGB)
+    # Overlay
+    overlay = (0.6 * original + 0.4 * np.array(heatmap_img)).astype(np.uint8)
 
-    st.image(overlay, caption="Highlighted Regions", use_container_width=True)
+    st.image(overlay, caption="Grad-CAM Heatmap (Model Focus)", use_container_width=True)
 
 
 # =========================
